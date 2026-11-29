@@ -16,8 +16,9 @@ public class ScoreManager : MonoBehaviour
     }
 
 
-    void Update ()
+    public void UpdateScore(int s)
     {
+        score += s;
         text.text = "Score: " + score;
     }
 }
