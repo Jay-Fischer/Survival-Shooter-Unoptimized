@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using UnityEngine.Events;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -8,11 +9,12 @@ public class EnemyHealth : MonoBehaviour
     private int startingHealth;
     public int currentHealth;
     public float sinkSpeed = 2.5f;
-    private int scoreValue;
+    int scoreValue;
     public AudioClip deathClip;
     EnemyManager enemyPool;
+    public UnityEvent<int> scoreEvent = new UnityEvent<int>();
 
-
+    private static readonly int deathHash = Animator.StringToHash("Dead");
     Animator anim;
     AudioSource enemyAudio;
     ParticleSystem hitParticles;
@@ -20,6 +22,11 @@ public class EnemyHealth : MonoBehaviour
     bool isDead;
     bool isSinking;
 
+
+    private void Start()
+    {
+        scoreEvent.AddListener(GameObject.FindGameObjectWithTag("GameController").GetComponent<ScoreManager>().UpdateScore);
+    }
 
     void Awake ()
     {
@@ -65,7 +72,7 @@ public class EnemyHealth : MonoBehaviour
 
         capsuleCollider.isTrigger = true;
 
-        anim.SetTrigger ("Dead");
+        anim.SetTrigger (deathHash);
 
         enemyAudio.clip = deathClip;
         enemyAudio.Play ();
@@ -77,7 +84,7 @@ public class EnemyHealth : MonoBehaviour
         GetComponent <UnityEngine.AI.NavMeshAgent> ().enabled = false;
         GetComponent <Rigidbody> ().isKinematic = true;
         isSinking = true;
-        ScoreManager.score.UpdateScore(scoreValue); 
+        scoreEvent.Invoke(scoreValue);
         StartCoroutine(DelayedDisable());
     }
 

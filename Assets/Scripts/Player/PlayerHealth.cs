@@ -16,6 +16,7 @@ public class PlayerHealth : MonoBehaviour
 
 
     Animator anim;
+    private static readonly int deathHash = Animator.StringToHash("Die");
     AudioSource playerAudio;
     PlayerMovement playerMovement;
     PlayerShooting playerShooting;
@@ -70,7 +71,7 @@ public class PlayerHealth : MonoBehaviour
 
         playerShooting.DisableEffects ();
 
-        anim.SetTrigger ("Die");
+        anim.SetTrigger (deathHash);
 
         playerAudio.clip = deathClip;
         playerAudio.Play ();

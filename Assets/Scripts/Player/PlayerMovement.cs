@@ -12,12 +12,11 @@ public class PlayerMovement : MonoBehaviour
     Vector2 mouseScreenPosition;
 
 
-
+    
     public float speed = 6f;
-
-	private Vector3 movement;
-	private Animator _anim;
-	private Rigidbody playerRigidbody;
+	bool walking;
+    private static readonly int walkingHash = Animator.StringToHash("IsWalking");
+    private Animator _anim;
 	private int floorMask;
 	private float camRayLength = 100f;
 
@@ -27,7 +26,6 @@ public class PlayerMovement : MonoBehaviour
         _inputs = new IA_Player();
         cc = GetComponent<CharacterController>();
         _anim = GetComponent<Animator>();
-		playerRigidbody = GetComponent<Rigidbody>();
 	}
     private void OnEnable()
     {
@@ -45,7 +43,7 @@ public class PlayerMovement : MonoBehaviour
 
         Move();
 		Turning();
-		//Animating();
+		Animating();
 	}
     public void OnAim(InputAction.CallbackContext value)
     {
@@ -58,8 +56,12 @@ public class PlayerMovement : MonoBehaviour
 
         if (moveDirection.magnitude > 0.1f)
         {
-
+			walking = true;
             cc.Move(moveDirection * speed * Time.deltaTime);
+        }
+		else 
+        { 
+        walking = false; 
         }
     }
 
@@ -78,10 +80,8 @@ public class PlayerMovement : MonoBehaviour
         }
 	}
 
-	/*void Animating()
+	void Animating()
 	{
-		bool walking = h != 0f || v != 0f;
-
-		anim.SetBool("IsWalking", walking);
-	}*/
+		_anim.SetBool(walkingHash, walking);
+	}
 }

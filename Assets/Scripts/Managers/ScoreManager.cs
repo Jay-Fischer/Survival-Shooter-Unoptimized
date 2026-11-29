@@ -5,13 +5,14 @@ using System.Collections;
 public class ScoreManager : MonoBehaviour
 {
     public static int score;
-
+    public ScoreManager instance;
 
     [SerializeField] Text text;
 
 
     void Awake ()
     {
+        instance = this;
         score = 0;
     }
 

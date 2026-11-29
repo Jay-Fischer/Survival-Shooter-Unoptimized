@@ -1,12 +1,14 @@
 ﻿using UnityEngine;
 using System.Collections;
+using UnityEngine.Events;
 
 public class EnemyAttack : MonoBehaviour
 {
     public float timeBetweenAttacks = 0.5f;
     public int attackDamage = 10;
 
-
+    UnityEvent<int> attack = new UnityEvent<int>();
+    private static readonly int playerDeathHash = Animator.StringToHash("PlayerDead");
     Animator anim;
     GameObject player;
     PlayerHealth playerHealth;
@@ -18,6 +20,7 @@ public class EnemyAttack : MonoBehaviour
     void Awake ()
     {
         player = GameObject.FindGameObjectWithTag ("Player");
+        attack.AddListener(player.GetComponent<PlayerHealth>().TakeDamage);
         playerHealth = player.GetComponent <PlayerHealth> ();
         enemyHealth = GetComponent<EnemyHealth>();
         anim = GetComponent <Animator> ();
@@ -53,7 +56,7 @@ public class EnemyAttack : MonoBehaviour
 
         if(playerHealth.currentHealth <= 0)
         {
-            anim.SetTrigger ("PlayerDead");
+            anim.SetTrigger (playerDeathHash);
         }
     }
 
@@ -64,7 +67,7 @@ public class EnemyAttack : MonoBehaviour
 
         if(playerHealth.currentHealth > 0)
         {
-            playerHealth.TakeDamage (attackDamage);
+            attack.Invoke(attackDamage);
         }
     }
 }
